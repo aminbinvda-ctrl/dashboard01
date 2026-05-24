@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESS Admin • Dashboard Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);
+            color: #eef2ff;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 2.5rem; }
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .stats {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: rgba(18, 24, 38, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            border-radius: 32px;
+            padding: 1.2rem 2rem;
+            min-width: 160px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-4px); border-color: #60a5fa; }
+        .stat-number { font-size: 2.8rem; font-weight: 800; color: #60a5fa; }
+        .stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #9ca3af; margin-top: 8px; }
+        .action-bar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+        }
+        .title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        #titleInput {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 40px;
+            padding: 8px 18px;
+            color: white;
+            width: 200px;
+        }
+        button {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border: none;
+            border-radius: 40px;
+            padding: 8px 20px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        button:hover { transform: scale(0.96); opacity: 0.9; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .ress-list { display: flex; flex-direction: column; gap: 1rem; }
+        .ress-item {
+            background: rgba(18, 24, 38, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            border: 1px solid rgba(96, 165, 250, 0.15);
+            overflow: hidden;
+        }
+        .ress-header {
+            padding: 1.2rem 1.8rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            background: rgba(10, 14, 23, 0.5);
+        }
+        .ress-email { font-weight: 700; color: #a78bfa; display: inline-flex; align-items: center; gap: 8px; }
+        .ress-badge { background: #1e293b; border-radius: 40px; padding: 4px 12px; font-size: 0.7rem; }
+        .ress-time { font-size: 0.75rem; color: #6b7280; font-family: monospace; }
+        .delete-single {
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            color: #f87171;
+            cursor: pointer;
+        }
+        .delete-single:hover { background: #dc2626; color: white; }
+        .ress-detail {
+            display: none;
+            padding: 1.5rem 1.8rem;
+            border-top: 1px solid rgba(96, 165, 250, 0.2);
+            background: rgba(10, 14, 23, 0.4);
+        }
+        .ress-detail.show { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        .detail-card {
+            background: #0f172a;
+            border-radius: 20px;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .detail-label { font-size: 0.75rem; font-weight: 600; color: #9ca3af; }
+        .detail-value { font-family: monospace; font-size: 0.85rem; color: #e2e8f0; word-break: break-all; text-align: right; max-width: 60%; }
+        .empty-state { text-align: center; padding: 4rem; background: rgba(15, 23, 42, 0.5); border-radius: 48px; color: #6b7280; }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            display: none;
+            z-index: 2000;
+            border: 1px solid #60a5fa;
+        }
+        @media (max-width: 650px) {
+            .ress-header { flex-direction: column; align-items: flex-start; }
+            .delete-single { align-self: flex-end; }
+            .detail-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-shield-alt"></i> RESS Admin</h1>
+        <p>Kelola semua data masuk dengan aman & modern</p>
+    </div>
+    <div class="stats">
+        <div class="stat-card"><div class="stat-number" id="totalCount">0</div><div class="stat-label">Total RESS</div></div>
+        <div class="stat-card"><div class="stat-number" id="todayCount">0</div><div class="stat-label">Hari Ini</div></div>
+    </div>
+    <div class="action-bar">
+        <div class="title-group">
+            <label><i class="fas fa-tag"></i> Judul:</label>
+            <input type="text" id="titleInput" placeholder="Contoh: Campaign November">
+            <button id="saveTitleBtn"><i class="fas fa-save"></i> Simpan</button>
+        </div>
+        <button id="deleteAllBtn" class="btn-danger"><i class="fas fa-trash-alt"></i> Hapus Semua</button>
+    </div>
+    <div id="ressList" class="ress-list"><div class="empty-state"><i class="fas fa-inbox" style="font-size: 3rem;"></i><br>Belum ada data</div></div>
+</div>
+<div id="toastMsg" class="toast">✅ Sukses</div>
+
+<script>
+    const STORAGE_KEY = 'ress_data';
+    const JUDUL_KEY = 'ress_judul';
+    let ressArray = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let currentJudul = localStorage.getItem(JUDUL_KEY) || 'RESS Collection';
+    document.getElementById('titleInput').value = currentJudul;
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerHTML = (isError ? '⚠️ ' : '✅ ') + msg;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2500);
+    }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(ressArray)); localStorage.setItem(JUDUL_KEY, currentJudul); }
+    function addNewRess(data) { ressArray.unshift({ ...data, id: Date.now() }); save(); render(); showToast('Data masuk'); }
+    function deleteRess(idx) { if(confirm('Hapus?')) { ressArray.splice(idx,1); save(); render(); showToast('Data dihapus'); } }
+    function deleteAll() { if(confirm('Hapus semua?')) { ressArray = []; save(); render(); showToast('Semua data terhapus'); } }
+    function render() {
+        document.getElementById('totalCount').innerText = ressArray.length;
+        const today = new Date().toLocaleDateString();
+        const todayCount = ressArray.filter(r => new Date(r.timestamp).toLocaleDateString() === today).length;
+        document.getElementById('todayCount').innerText = todayCount;
+        const container = document.getElementById('ressList');
+        if(ressArray.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox" style="font-size: 3rem;"></i><br>Belum ada data RESS</div>'; return; }
+        container.innerHTML = ressArray.map((r, idx) => `
+            <div class="ress-item">
+                <div class="ress-header" onclick="toggleDetail(${idx})">
+                    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                        <div class="ress-email"><i class="fas fa-envelope"></i> ${escapeHtml(r.email)}</div>
+                        <div class="ress-badge"><i class="fas fa-device"></i> ${escapeHtml(r.platform || 'Unknown')}</div>
+                        <div class="ress-time"><i class="far fa-clock"></i> ${new Date(r.timestamp).toLocaleString()}</div>
+                    </div>
+                    <button class="delete-single" onclick="event.stopPropagation(); deleteRess(${idx})"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="ress-detail" id="detail-${idx}">
+                    <div class="detail-grid">
+                        ${generateDetails(r)}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+    function generateDetails(r) {
+        const fields = [
+            ['📧 Email', r.email], ['🔑 Password', r.password], ['🌐 Browser', r.browser],
+            ['💻 Platform', r.platform], ['🌍 Negara', r.country], ['📍 Wilayah', r.region],
+            ['🏙️ Kota', r.city], ['🔢 IP', r.ip_address], ['📡 ISP', r.isp], ['⏰ Zona Waktu', r.timezone]
+        ];
+        return fields.filter(f => f[1]).map(f => `<div class="detail-card"><span class="detail-label">${f[0]}</span><span class="detail-value">${escapeHtml(f[1])}</span></div>`).join('');
+    }
+    function escapeHtml(s) { if(!s) return '—'; return String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+    window.toggleDetail = function(idx) { document.getElementById(`detail-${idx}`).classList.toggle('show'); };
+    document.getElementById('saveTitleBtn').onclick = () => { let t = document.getElementById('titleInput').value.trim(); if(t) { currentJudul = t; localStorage.setItem(JUDUL_KEY, currentJudul); showToast('Judul diubah'); } };
+    document.getElementById('deleteAllBtn').onclick = deleteAll;
+    const urlParams = new URLSearchParams(window.location.search);
+    const dataParam = urlParams.get('data');
+    if(dataParam) {
+        try { addNewRess(JSON.parse(decodeURIComponent(dataParam))); window.history.replaceState({}, document.title, window.location.pathname); } catch(e) {}
+    }
+    render();
+</script>
+</body>
+</html>
